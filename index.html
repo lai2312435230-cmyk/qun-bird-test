@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>趣味人格测试</title>
+<style>
+  :root {
+    --bg: #f3f0e8;
+    --card: #ffffff;
+    --text: #2c2416;
+    --sub: #6b5e4a;
+    --accent: #e07b5a;
+    --accent2: #f0c78e;
+    --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    --radius: 20px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(224,123,90,0.10) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(91,140,189,0.08) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+  .container { width: 100%; max-width: 620px; padding: 24px; }
+  .header { text-align: center; padding: 10px 0 20px; }
+  .header h1 { font-family: Georgia, 'Noto Serif SC', serif; font-size: 2em; margin-bottom: 6px; }
+  .header p { color: var(--sub); font-size: 1em; line-height: 1.6; }
+
+  .tests { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 500px) { .tests { grid-template-columns: 1fr; } }
+
+  .test-card {
+    background: var(--card); border-radius: var(--radius); padding: 28px 22px 24px;
+    box-shadow: var(--shadow); text-align: center; cursor: pointer;
+    transition: all 0.3s ease; text-decoration: none; color: var(--text);
+    display: block; border: 2px solid transparent;
+  }
+  .test-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+    border-color: var(--accent2);
+  }
+  .test-icon { font-size: 56px; display: block; margin-bottom: 10px; }
+  .test-card h2 { font-family: Georgia, 'Noto Serif SC', serif; font-size: 1.25em; margin: 4px 0; }
+  .test-card .meta { font-size: 0.82em; color: var(--sub); margin: 6px 0 12px; }
+  .test-card .tag {
+    display: inline-block; background: #fef0e6; color: #b85030;
+    padding: 4px 12px; border-radius: 50px; font-size: 0.78em; font-weight: 500;
+  }
+  .footer { text-align: center; padding: 24px; color: var(--sub); font-size: 0.8em; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎯 趣味人格测试</h1>
+    <p>选择一个测试，发现你的隐藏人格</p>
+  </div>
+  <div class="tests">
+    <a class="test-card" href="qun-bird-test.html">
+      <span class="test-icon">🐦</span>
+      <h2>群友是啥鸟</h2>
+      <div class="meta">15 题 · 15 种鸟类 · 卡通插画</div>
+      <span class="tag">🔥 热门</span>
+    </a>
+    <a class="test-card" href="political-test.html">
+      <span class="test-icon">🏛️</span>
+      <h2>政治人物测试</h2>
+      <div class="meta">8 题 · 4 种人格 · 深度剖析</div>
+      <span class="tag">🧠 烧脑</span>
+    </a>
+  </div>
+  <div class="footer">纯属娱乐 · 数据不上传 · 请勿较真 🕊️</div>
+</div>
+</body>
+</html>

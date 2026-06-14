@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>群友是啥鸟 🐦 — 测测你是哪种QQ群聊之鸟</title>
+<style>
+/* ====== CSS Variables ====== */
+:root {
+  --bg: #f3f0e8;
+  --card: #ffffff;
+  --text: #2c2416;
+  --sub: #6b5e4a;
+  --accent: #e07b5a;
+  --accent2: #f0c78e;
+  --blue: #5b8cbd;
+  --green: #6aab73;
+  --shadow: 0 4px 24px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.13);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --font: 'Georgia', 'Noto Serif SC', 'STSong', serif;
+  --sans: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* ====== Reset & Base ====== */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(224,123,90,0.10) 0%,transparent 50%),
+    radial-gradient(ellipse at 85% 90%, rgba(91,140,189,0.08) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(240,199,142,0.06) 0%,transparent 60%);
+  background-attachment:fixed;
+}
+.container{width:100%;max-width:720px;padding:20px;position:relative;}
+
+/* ====== Screens ====== */
+.screen{display:none;animation:fadeIn 0.5s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(22px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-3deg)}75%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes pop{0%{transform:scale(0.3);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+/* ====== Start Screen ====== */
+.start-header{text-align:center;padding:16px 0 8px;}
+.start-bird{
+  font-size:90px;display:block;animation:float 3s ease-in-out infinite;
+  filter:drop-shadow(0 6px 16px rgba(0,0,0,0.12));
+}
+.start-title{font-family:var(--font);font-size:2.3em;font-weight:700;margin:6px 0;letter-spacing:0.05em;}
+.start-sub{color:var(--sub);font-size:1.05em;line-height:1.6;max-width:440px;margin:0 auto;}
+
+.start-card{
+  background:var(--card);border-radius:var(--radius);padding:34px 28px;
+  box-shadow:var(--shadow);text-align:center;margin-top:22px;
+}
+.features{display:flex;justify-content:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+.feat{text-align:center;}
+.feat-icon{font-size:34px;display:block;margin-bottom:4px;}
+.feat-label{font-size:0.85em;color:var(--sub);}
+
+/* ====== Buttons ====== */
+.btn{
+  display:inline-block;padding:13px 40px;font-size:1.05em;font-weight:600;
+  border:none;border-radius:50px;cursor:pointer;transition:all .3s ease;
+  font-family:var(--sans);letter-spacing:0.02em;
+}
+.btn-go{
+  background:linear-gradient(135deg,#e07b5a,#c9603f);
+  color:#fff;box-shadow:0 6px 20px rgba(224,123,90,.35);
+}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(224,123,90,.45);}
+.btn-go:active{transform:translateY(0);}
+
+.btn-outline{background:transparent;color:var(--accent);border:2px solid var(--accent);}
+.btn-outline:hover{background:var(--accent);color:#fff;}
+
+.btn-share{
+  background:linear-gradient(135deg,#1da1f2,#0d8bd9);
+  color:#fff;box-shadow:0 4px 16px rgba(29,161,242,.3);
+}
+.btn-share:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(29,161,242,.4);}
+
+.btn-sm{padding:8px 20px;font-size:0.9em;}
+
+/* ====== Progress ====== */
+.progress-wrap{
+  background:var(--card);border-radius:var(--radius);padding:18px 24px;
+  box-shadow:var(--shadow);margin-bottom:18px;
+  display:flex;align-items:center;gap:12px;
+}
+.progress-bar{flex:1;height:8px;background:#e8e0d4;border-radius:10px;overflow:hidden;}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,#e07b5a,#f0c78e);
+  border-radius:10px;transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+.progress-text,.q-counter{font-size:0.85em;color:var(--sub);white-space:nowrap;font-weight:500;}
+
+/* ====== Question Card ====== */
+.question-card{
+  background:var(--card);border-radius:var(--radius);padding:30px 26px 34px;
+  box-shadow:var(--shadow);
+}
+.q-text{font-family:var(--font);font-size:1.3em;font-weight:700;text-align:center;margin-bottom:26px;line-height:1.5;}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+.opt-card{
+  background:#fafaf6;border:2px solid transparent;border-radius:var(--radius-sm);
+  padding:18px 14px;cursor:pointer;transition:all .3s ease;text-align:center;
+  position:relative;overflow:hidden;
+}
+.opt-card:hover{border-color:var(--accent2);box-shadow:var(--shadow-lg);transform:translateY(-2px);background:#fff;}
+.opt-card:active{transform:scale(.97);}
+.opt-card.sel{border-color:var(--accent);background:#fef8f4;box-shadow:0 0 0 4px rgba(224,123,90,.1);}
+
+.opt-emoji{font-size:42px;display:block;margin-bottom:8px;}
+.opt-label{font-weight:600;font-size:0.95em;color:var(--text);line-height:1.4;}
+.opt-desc{font-size:0.78em;color:var(--sub);margin-top:3px;line-height:1.3;}
+
+.nav-row{display:flex;justify-content:center;gap:12px;margin-top:22px;}
+
+@media(max-width:540px){
+  .options-grid{grid-template-columns:1fr;}
+  .start-title{font-size:1.7em;}
+  .q-text{font-size:1.1em;}
+  .start-bird{font-size:64px;}
+}
+
+/* ====== Result Screen ====== */
+.result-card{
+  background:var(--card);border-radius:var(--radius);padding:34px 26px;
+  box-shadow:var(--shadow);text-align:center;animation:pop .5s ease;
+}
+.result-badge{
+  display:inline-block;background:linear-gradient(135deg,#e07b5a,#c9603f);
+  color:#fff;padding:5px 16px;border-radius:50px;font-size:0.82em;
+  font-weight:600;letter-spacing:0.05em;margin-bottom:12px;
+}
+.result-bird-svg{display:block;margin:0 auto 8px;animation:bob 2.5s ease-in-out infinite;}
+.result-bird-svg svg{filter:drop-shadow(0 8px 20px rgba(0,0,0,.15));}
+.result-name{font-family:var(--font);font-size:2em;font-weight:700;margin:4px 0;}
+.result-latin{color:var(--accent);font-weight:600;font-size:0.95em;margin-bottom:4px;}
+.result-desc{
+  color:var(--sub);line-height:1.7;font-size:0.93em;
+  max-width:480px;margin:0 auto 14px;text-align:left;padding:0 6px;
+}
+.trait-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px 0;}
+.trait-tag{background:#fef0e6;color:#b85030;padding:5px 13px;border-radius:50px;font-size:0.82em;font-weight:500;}
+
+/* Radar bars */
+.bar-group{margin:18px 0;text-align:left;}
+.bar-row{display:flex;align-items:center;gap:10px;margin:8px 0;}
+.bar-label{width:80px;font-size:0.82em;color:var(--sub);text-align:right;flex-shrink:0;}
+.bar-track{flex:1;height:7px;background:#e8e0d4;border-radius:10px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:10px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.bar-a{background:linear-gradient(90deg,#f0c78e,#e07b5a);}
+.bar-b{background:linear-gradient(90deg,#5b8cbd,#3d6ea5);}
+.bar-c{background:linear-gradient(90deg,#6aab73,#4a8a53);}
+.bar-d{background:linear-gradient(90deg,#c9a0dc,#9b6db5);}
+.bar-e{background:linear-gradient(90deg,#e8a040,#d08020);}
+
+.result-actions{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap;}
+
+/* All birds grid */
+.birds-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+  gap:12px;margin:16px 0;
+}
+.bird-mini{
+  background:#fafaf6;border-radius:var(--radius-sm);padding:14px 8px;
+  text-align:center;cursor:pointer;transition:all .3s ease;
+  border:2px solid transparent;
+}
+.bird-mini:hover{border-color:var(--accent2);box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.bird-mini.top{border-color:var(--accent);background:#fef8f4;}
+.bird-mini-svg{display:block;margin:0 auto 4px;}
+.bird-mini-name{font-weight:600;font-size:0.85em;}
+.bird-mini-pct{font-size:0.73em;color:var(--accent);font-weight:500;}
+
+/* ====== Confetti ====== */
+.confetti-wrap{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:1000;overflow:hidden;
+}
+.confetti{
+  position:absolute;width:10px;height:10px;border-radius:3px;
+  animation:confettiFall 3.2s ease-out forwards;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(-100vh) rotate(0deg);opacity:1;}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+
+/* ====== Toast ====== */
+.toast{
+  position:fixed;bottom:40px;left:50%;transform:translateX(-50%);
+  background:#2c2416;color:#fff;padding:11px 26px;border-radius:50px;
+  font-weight:500;z-index:2000;pointer-events:none;
+  animation:toastIn .4s ease, toastOut .4s ease 1.8s forwards;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(16px)}}
+
+/* Footer */
+.site-foot{text-align:center;padding:20px;color:var(--sub);font-size:0.78em;}
+.site-foot a{color:var(--accent);text-decoration:none;}
+
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+  <!-- ========== START SCREEN ========== -->
+  <div class="screen active" id="scr-start">
+    <div class="start-header">
+      <span class="start-bird">🐣</span>
+      <h1 class="start-title">群友是啥鸟</h1>
+      <p class="start-sub">15 道 QQ 群聊情境题，测出你的群聊人格对应哪种鸟。你究竟是深夜战神猫头鹰，还是复读机鹦鹉？</p>
+    </div>
+    <div class="start-card">
+      <div class="features">
+        <div class="feat"><span class="feat-icon">📋</span><span class="feat-label">15 道情境题</span></div>
+        <div class="feat"><span class="feat-icon">⏱️</span><span class="feat-label">约 4 分钟</span></div>
+        <div class="feat"><span class="feat-icon">🐦</span><span class="feat-label">15 种鸟类</span></div>
+        <div class="feat"><span class="feat-icon">🎨</span><span class="feat-label">卡通插画</span></div>
+      </div>
+      <p style="color:var(--sub);font-size:0.88em;line-height:1.6;margin-bottom:10px;">
+        本测试灵感来源于万千 QQ 群聊的真实生态。请根据你的真实反应作答，<br>看看你在群里究竟是哪种鸟 🪶 纯属娱乐，请勿较真~
+      </p>
+      <button class="btn btn-go" onclick="startQuiz()">开始测试 →</button>
+    </div>
+  </div>
+
+  <!-- ========== QUESTION SCREEN ========== -->
+  <div class="screen" id="scr-question">
+    <div class="progress-wrap">
+      <span class="q-counter" id="q-num">第 1 / 15 题</span>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <span class="progress-text" id="prog-pct">0%</span>
+    </div>
+    <div class="question-card">
+      <div class="q-text" id="q-txt"></div>
+      <div class="options-grid" id="opt-grid"></div>
+      <div class="nav-row">
+        <button class="btn btn-outline btn-sm hidden" id="btn-back" onclick="prevQ()">← 上一题</button>
+        <button class="btn btn-go hidden" id="btn-fwd" onclick="nextQ()">下一题 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== RESULT SCREEN ========== -->
+  <div class="screen" id="scr-result">
+    <div class="result-card" id="res-content"></div>
+    <div class="result-actions" style="margin-top:18px;">
+      <button class="btn btn-go" onclick="restartQuiz()">🔄 重新测试</button>
+      <button class="btn btn-share" onclick="shareResult()">📤 分享结果</button>
+    </div>
+    <div class="result-card" style="margin-top:18px;padding:22px;">
+      <h3 style="font-family:var(--font);margin-bottom:10px;font-size:1.05em;">🐦 查看全部 15 种鸟类</h3>
+      <div class="birds-grid" id="all-birds"></div>
+    </div>
+  </div>
+
+  <div class="site-foot">
+    本测试仅供娱乐 · 数据不上传 · <a href="#" onclick="restartQuiz()">重新测试</a>
+  </div>
+</div>
+
+<div class="confetti-wrap" id="confetti"></div>
+
+<script>
+// ============================================================================
+//  BIRD SVG ILLUSTRATIONS — 15 cartoon birds (kawaii style, viewBox 0 0 120 120)
+// ============================================================================
+function birdSVG(id){
+  const B = {
+    owl: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="68" rx="34" ry="30" fill="#8B6914"/>
+      <ellipse cx="60" cy="68" rx="26" ry="20" fill="#C4A35A"/>
+      <circle cx="60" cy="38" r="24" fill="#8B6914"/>
+      <circle cx="60" cy="40" r="20" fill="#C4A35A"/>
+      <ellipse cx="47" cy="37" rx="8" ry="9" fill="#FFF8DC"/>
+      <ellipse cx="73" cy="37" rx="8" ry="9" fill="#FFF8DC"/>
+      <circle cx="49" cy="36" r="4.5" fill="#1a1a1a"/>
+      <circle cx="75" cy="36" r="4.5" fill="#1a1a1a"/>
+      <circle cx="47" cy="34" r="1.8" fill="#fff"/>
+      <circle cx="73" cy="34" r="1.8" fill="#fff"/>
+      <polygon points="58,46 62,46 60,52" fill="#F4A460"/>
+      <polygon points="32,20 40,42 44,18" fill="#8B6914"/>
+      <polygon points="88,20 80,42 76,18" fill="#8B6914"/>
+      <ellipse cx="50" cy="64" rx="8" ry="5" fill="#6B4E0A"/>
+      <ellipse cx="70" cy="64" rx="8" ry="5" fill="#6B4E0A"/>
+    </svg>`,
+    woodpecker: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="72" rx="24" ry="20" fill="#F5F5F5"/>
+      <ellipse cx="60" cy="72" rx="18" ry="14" fill="#fafafa"/>
+      <circle cx="60" cy="42" r="18" fill="#1a1a1a"/>
+      <circle cx="60" cy="38" r="6" fill="#E8302A"/>
+      <circle cx="60" cy="35" r="2" fill="#1a1a1a"/>
+      <circle cx="52" cy="39" r="5" fill="#fff"/>
+      <circle cx="68" cy="39" r="5" fill="#fff"/>
+      <circle cx="53" cy="38" r="2.5" fill="#1a1a1a"/>
+      <circle cx="69" cy="38" r="2.5" fill="#1a1a1a"/>
+      <circle cx="51" cy="36" r="1" fill="#fff"/>
+      <circle cx="67" cy="36" r="1" fill="#fff"/>
+      <polygon points="58,48 62,48 78,36" fill="#F4A460"/>
+      <ellipse cx="42" cy="65" rx="6" ry="10" fill="#1a1a1a"/>
+      <ellipse cx="78" cy="65" rx="6" ry="10" fill="#1a1a1a"/>
+    </svg>`,
+    parrot: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="68" rx="28" ry="26" fill="#4CAF50"/>
+      <ellipse cx="60" cy="68" rx="20" ry="18" fill="#66BB6A"/>
+      <circle cx="60" cy="40" r="20" fill="#4CAF50"/>
+      <circle cx="52" cy="36" r="6" fill="#fff"/>
+      <circle cx="68" cy="36" r="6" fill="#fff"/>
+      <circle cx="53" cy="35" r="3" fill="#1a1a1a"/>
+      <circle cx="69" cy="35" r="3" fill="#1a1a1a"/>
+      <circle cx="51" cy="33" r="1.2" fill="#fff"/>
+      <circle cx="67" cy="33" r="1.2" fill="#fff"/>
+      <path d="M58,44 Q50,54 44,52 Q52,50 50,44Z" fill="#FF9800"/>
+      <path d="M62,44 Q70,54 76,52 Q68,50 70,44Z" fill="#FF9800"/>
+      <ellipse cx="44" cy="58" rx="8" ry="14" fill="#E53935"/>
+      <ellipse cx="76" cy="58" rx="8" ry="14" fill="#2196F3"/>
+      <ellipse cx="60" cy="82" rx="14" ry="6" fill="#FFEB3B"/>
+    </svg>`,
+    peacock: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="68" rx="22" ry="24" fill="#1E88E5"/>
+      <circle cx="43" cy="48" r="6" fill="#1565C0"/>
+      <circle cx="77" cy="48" r="6" fill="#1565C0"/>
+      <circle cx="37" cy="40" r="5" fill="#1976D2"/>
+      <circle cx="83" cy="40" r="5" fill="#1976D2"/>
+      <circle cx="32" cy="34" r="4" fill="#1E88E5"/>
+      <circle cx="88" cy="34" r="4" fill="#1E88E5"/>
+      <circle cx="60" cy="40" r="18" fill="#1E88E5"/>
+      <circle cx="60" cy="40" r="16" fill="#42A5F5"/>
+      <circle cx="52" cy="37" r="5.5" fill="#fff"/>
+      <circle cx="68" cy="37" r="5.5" fill="#fff"/>
+      <circle cx="53" cy="36" r="2.8" fill="#1a1a1a"/>
+      <circle cx="69" cy="36" r="2.8" fill="#1a1a1a"/>
+      <circle cx="51" cy="34" r="1.1" fill="#fff"/>
+      <circle cx="67" cy="34" r="1.1" fill="#fff"/>
+      <polygon points="58,51 62,51 60,56" fill="#FFC107"/>
+      <ellipse cx="60" cy="82" rx="16" ry="8" fill="#1E88E5"/>
+      <circle cx="48" cy="78" r="3" fill="#4CAF50"/><circle cx="55" cy="76" r="3" fill="#FFEB3B"/>
+      <circle cx="72" cy="78" r="3" fill="#4CAF50"/><circle cx="65" cy="76" r="3" fill="#FFEB3B"/>
+    </svg>`,
+    pigeon: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="66" rx="28" ry="26" fill="#9E9E9E"/>
+      <ellipse cx="60" cy="66" rx="22" ry="20" fill="#BDBDBD"/>
+      <circle cx="60" cy="38" r="17" fill="#9E9E9E"/>
+      <circle cx="60" cy="39" r="14" fill="#BDBDBD"/>
+      <circle cx="53" cy="35" r="5" fill="#FF9800"/>
+      <circle cx="67" cy="35" r="5" fill="#FF9800"/>
+      <circle cx="54" cy="34" r="2.5" fill="#1a1a1a"/>
+      <circle cx="68" cy="34" r="2.5" fill="#1a1a1a"/>
+      <circle cx="52" cy="32" r="1" fill="#fff"/>
+      <circle cx="66" cy="32" r="1" fill="#fff"/>
+      <polygon points="58,42 62,42 60,48" fill="#E0E0E0"/>
+      <ellipse cx="60" cy="54" rx="10" ry="6" fill="#7B1FA2" opacity="0.4"/>
+    </svg>`,
+    magpie: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="66" rx="26" ry="22" fill="#f5f5f5"/>
+      <circle cx="60" cy="40" r="18" fill="#1a1a1a"/>
+      <circle cx="53" cy="37" r="5" fill="#fff"/>
+      <circle cx="67" cy="37" r="5" fill="#fff"/>
+      <circle cx="54" cy="36" r="2.5" fill="#1a1a1a"/>
+      <circle cx="68" cy="36" r="2.5" fill="#1a1a1a"/>
+      <circle cx="52" cy="34" r="1" fill="#fff"/>
+      <circle cx="66" cy="34" r="1" fill="#fff"/>
+      <polygon points="58,48 62,48 60,54" fill="#555"/>
+      <ellipse cx="42" cy="60" rx="7" ry="12" fill="#1a1a1a"/>
+      <ellipse cx="60" cy="85" rx="4" ry="18" fill="#1a1a1a"/>
+      <ellipse cx="60" cy="56" rx="6" ry="14" fill="#1a1a1a"/>
+    </svg>`,
+    crow: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="66" rx="30" ry="26" fill="#2c2c2c"/>
+      <ellipse cx="60" cy="66" rx="24" ry="20" fill="#3a3a3a"/>
+      <circle cx="60" cy="38" r="20" fill="#2c2c2c"/>
+      <circle cx="52" cy="35" r="5.5" fill="#fff"/>
+      <circle cx="68" cy="35" r="5.5" fill="#fff"/>
+      <circle cx="53" cy="34" r="2.8" fill="#1a1a1a"/>
+      <circle cx="69" cy="34" r="2.8" fill="#1a1a1a"/>
+      <circle cx="51" cy="32" r="1.1" fill="#fff"/>
+      <circle cx="67" cy="32" r="1.1" fill="#fff"/>
+      <polygon points="56,45 64,45 60,54" fill="#555"/>
+      <ellipse cx="44" cy="62" rx="8" ry="12" fill="#2c2c2c"/>
+    </svg>`,
+    sparrow: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="66" rx="28" ry="24" fill="#A08060"/>
+      <ellipse cx="60" cy="66" rx="22" ry="18" fill="#C4A882"/>
+      <circle cx="60" cy="40" r="18" fill="#8B6914"/>
+      <circle cx="60" cy="42" r="15" fill="#A08060"/>
+      <circle cx="53" cy="37" r="5" fill="#fff"/>
+      <circle cx="67" cy="37" r="5" fill="#fff"/>
+      <circle cx="54" cy="36" r="2.5" fill="#1a1a1a"/>
+      <circle cx="68" cy="36" r="2.5" fill="#1a1a1a"/>
+      <circle cx="52" cy="34" r="1" fill="#fff"/>
+      <circle cx="66" cy="34" r="1" fill="#fff"/>
+      <polygon points="58,46 62,46 60,52" fill="#F4A460"/>
+      <ellipse cx="42" cy="60" rx="7" ry="11" fill="#8B6914"/>
+      <ellipse cx="44" cy="62" rx="6" ry="6" fill="#D4B896"/>
+    </svg>`,
+    penguin: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="68" rx="32" ry="36" fill="#1a1a1a"/>
+      <ellipse cx="60" cy="68" rx="28" ry="32" fill="#2c2c2c"/>
+      <ellipse cx="60" cy="66" rx="20" ry="24" fill="#fafafa"/>
+      <circle cx="60" cy="34" r="20" fill="#1a1a1a"/>
+      <circle cx="52" cy="32" r="6" fill="#fff"/>
+      <circle cx="68" cy="32" r="6" fill="#fff"/>
+      <circle cx="53" cy="31" r="3" fill="#1a1a1a"/>
+      <circle cx="69" cy="31" r="3" fill="#1a1a1a"/>
+      <circle cx="51" cy="29" r="1.2" fill="#fff"/>
+      <circle cx="67" cy="29" r="1.2" fill="#fff"/>
+      <polygon points="57,40 63,40 60,48" fill="#FF9800"/>
+      <ellipse cx="60" cy="94" rx="14" ry="6" fill="#FF9800"/>
+      <ellipse cx="44" cy="70" rx="6" ry="14" fill="#1a1a1a"/>
+      <ellipse cx="76" cy="70" rx="6" ry="14" fill="#1a1a1a"/>
+    </svg>`,
+    eagle: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="68" rx="32" ry="26" fill="#5D4037"/>
+      <ellipse cx="60" cy="68" rx="26" ry="20" fill="#795548"/>
+      <circle cx="60" cy="38" r="22" fill="#fafafa"/>
+      <circle cx="60" cy="40" r="19" fill="#fff"/>
+      <circle cx="50" cy="36" r="5" fill="#FFC107"/>
+      <circle cx="70" cy="36" r="5" fill="#FFC107"/>
+      <circle cx="51" cy="35" r="2.5" fill="#1a1a1a"/>
+      <circle cx="71" cy="35" r="2.5" fill="#1a1a1a"/>
+      <circle cx="49" cy="33" r="1" fill="#fff"/>
+      <circle cx="69" cy="33" r="1" fill="#fff"/>
+      <path d="M56,46 L64,46 L70,38" fill="#FFC107" stroke="#E8A000" stroke-width="1"/>
+      <ellipse cx="40" cy="62" rx="10" ry="18" fill="#5D4037"/>
+      <ellipse cx="80" cy="62" rx="10" ry="18" fill="#5D4037"/>
+      <path d="M50,28 Q60,16 70,28" fill="#fff" opacity="0.6"/>
+    </svg>`,
+    hummingbird: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="68" rx="16" ry="18" fill="#2E7D32"/>
+      <ellipse cx="60" cy="68" rx="12" ry="13" fill="#4CAF50"/>
+      <circle cx="60" cy="42" r="13" fill="#2E7D32"/>
+      <circle cx="60" cy="43" r="10" fill="#43A047"/>
+      <circle cx="55" cy="39" r="3.5" fill="#fff"/>
+      <circle cx="65" cy="39" r="3.5" fill="#fff"/>
+      <circle cx="56" cy="38" r="1.8" fill="#1a1a1a"/>
+      <circle cx="66" cy="38" r="1.8" fill="#1a1a1a"/>
+      <circle cx="54" cy="37" r="0.7" fill="#fff"/>
+      <circle cx="64" cy="37" r="0.7" fill="#fff"/>
+      <line x1="60" y1="50" x2="60" y2="82" stroke="#FF5722" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="48" cy="58" rx="10" ry="6" fill="#81C784" opacity="0.7"/>
+      <ellipse cx="72" cy="58" rx="10" ry="6" fill="#81C784" opacity="0.7"/>
+    </svg>`,
+    ostrich: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="82" rx="30" ry="24" fill="#9E9E9E"/>
+      <ellipse cx="60" cy="82" rx="24" ry="18" fill="#BDBDBD"/>
+      <circle cx="60" cy="30" r="14" fill="#F5A0B0"/>
+      <circle cx="60" cy="32" r="11" fill="#F8C0CC"/>
+      <circle cx="55" cy="29" r="4" fill="#fff"/>
+      <circle cx="65" cy="29" r="4" fill="#fff"/>
+      <circle cx="56" cy="28" r="2" fill="#1a1a1a"/>
+      <circle cx="66" cy="28" r="2" fill="#1a1a1a"/>
+      <circle cx="54" cy="27" r="0.8" fill="#fff"/>
+      <circle cx="64" cy="27" r="0.8" fill="#fff"/>
+      <polygon points="58,38 62,38 60,44" fill="#E8A0A0"/>
+      <rect x="53" y="46" width="14" height="34" rx="7" fill="#F5A0B0"/>
+      <line x1="52" y1="106" x2="52" y2="120" stroke="#F5A0B0" stroke-width="3" stroke-linecap="round"/>
+      <line x1="68" y1="106" x2="68" y2="120" stroke="#F5A0B0" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    lark: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="66" rx="22" ry="20" fill="#8D6E63"/>
+      <ellipse cx="60" cy="66" rx="17" ry="15" fill="#BCAAA4"/>
+      <circle cx="60" cy="40" r="16" fill="#8D6E63"/>
+      <circle cx="60" cy="42" r="13" fill="#A1887F"/>
+      <circle cx="53" cy="37" r="4.5" fill="#fff"/>
+      <circle cx="67" cy="37" r="4.5" fill="#fff"/>
+      <circle cx="54" cy="36" r="2.3" fill="#1a1a1a"/>
+      <circle cx="68" cy="36" r="2.3" fill="#1a1a1a"/>
+      <circle cx="52" cy="34" r="0.9" fill="#fff"/>
+      <circle cx="66" cy="34" r="0.9" fill="#fff"/>
+      <polygon points="56,46 60,52 64,46" fill="#FF8A65"/>
+      <polygon points="51,30 60,16 60,26" fill="#8D6E63"/>
+      <ellipse cx="47" cy="60" rx="6" ry="10" fill="#8D6E63"/>
+    </svg>`,
+    cuckoo: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="66" rx="26" ry="22" fill="#78909C"/>
+      <ellipse cx="60" cy="66" rx="20" ry="16" fill="#90A4AE"/>
+      <circle cx="60" cy="40" r="17" fill="#607D8B"/>
+      <circle cx="60" cy="41" r="14" fill="#78909C"/>
+      <circle cx="53" cy="36" r="5" fill="#FFC107"/>
+      <circle cx="67" cy="36" r="5" fill="#FFC107"/>
+      <circle cx="54" cy="35" r="2.5" fill="#1a1a1a"/>
+      <circle cx="68" cy="35" r="2.5" fill="#1a1a1a"/>
+      <circle cx="52" cy="33" r="1" fill="#fff"/>
+      <circle cx="66" cy="33" r="1" fill="#fff"/>
+      <polygon points="58,45 62,45 60,52" fill="#FFC107"/>
+      <ellipse cx="60" cy="80" rx="8" ry="3" fill="#fff" opacity="0.5"/>
+      <ellipse cx="46" cy="60" rx="7" ry="12" fill="#607D8B"/>
+      <ellipse cx="74" cy="60" rx="7" ry="12" fill="#607D8B"/>
+    </svg>`,
+    flamingo: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="76" rx="24" ry="22" fill="#F48FB1"/>
+      <ellipse cx="60" cy="76" rx="19" ry="17" fill="#F8BBD0"/>
+      <circle cx="60" cy="34" r="13" fill="#F48FB1"/>
+      <circle cx="60" cy="35" r="10" fill="#F8BBD0"/>
+      <circle cx="55" cy="32" r="3.5" fill="#fff"/>
+      <circle cx="65" cy="32" r="3.5" fill="#fff"/>
+      <circle cx="56" cy="31" r="1.8" fill="#1a1a1a"/>
+      <circle cx="66" cy="31" r="1.8" fill="#1a1a1a"/>
+      <circle cx="54" cy="30" r="0.7" fill="#fff"/>
+      <circle cx="64" cy="30" r="0.7" fill="#fff"/>
+      <polygon points="57,40 63,40 60,56" fill="#FF80AB"/>
+      <path d="M60,47 Q68,58 64,73" fill="none" stroke="#F48FB1" stroke-width="6" stroke-linecap="round"/>
+      <line x1="52" y1="104" x2="52" y2="120" stroke="#F48FB1" stroke-width="3" stroke-linecap="round"/>
+      <line x1="68" y1="104" x2="68" y2="120" stroke="#F48FB1" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
+  };
+  return B[id] || B.sparrow;
+}
+
+// ============================================================================
+//  BIRD DATA — 15 types with QQ group personas
+// ============================================================================
+const birds = [
+  {id:'owl',name:'猫头鹰',latin:'Nocturnal Warrior',icon:'🦉',
+   desc:'你是群里的<b>深夜战神</b>。白天群里找不到你，一到凌晨你就准时上线。你享受夜晚的宁静，觉得凌晨的群聊最有味道。群友早上醒来看到你昨晚发了200条消息，而你早已进入梦乡。',
+   traits:['夜猫子','白天装死','深夜话痨','时差党','凌晨刷屏']},
+  {id:'woodpecker',name:'啄木鸟',latin:'Master of Nitpicking',icon:'🪹',
+   desc:'你是群里的<b>杠精本精</b>。专门挑别人发言的漏洞，不管对方说什么你都能找到杠点。你不是为了吵架，你只是控制不住追求"逻辑完美"的冲动。群友说"今天天气真好"，你回"请定义什么是好"。',
+   traits:['专业抬杠','逻辑警察','细节控','一言不合就开杠','以理服人']},
+  {id:'parrot',name:'鹦鹉',latin:'Repeater Maximus',icon:'🦜',
+   desc:'你是群里的<b>复读机</b>，人类的本质在你身上体现得淋漓尽致。只要有人发了有意思的东西，你一定会跟着复读。你的聊天记录里有一半以上是别人说过的话。群友表示：禁止套娃。',
+   traits:['复读机','人类本质','+1达人','队形粉碎机','禁止套娃']},
+  {id:'peacock',name:'孔雀',latin:'Show-off Supreme',icon:'🦚',
+   desc:'你是群里的<b>装逼担当</b>。新买了什么、去了哪里、吃了什么——这些都必须发到群里秀一圈。你从不直接炫耀，而是用"无意间"的方式：比如"唉新买的键盘打字好不习惯啊"配上一张价值四位数的键盘图。',
+   traits:['凡尔赛大师','晒图狂魔','无形装逼','存在感拉满','讲究人']},
+  {id:'pigeon',name:'鸽子',latin:'Master of Disappearance',icon:'🕊️',
+   desc:'你是群里的<b>咕咕侠</b>。说好了"马上"就消失，约好了"明天"就失联。群友已经习惯了你"我马上到"= 至少还要2小时，"我在路上了"= 刚起床。你的专属技能：放了鸽子还能理直气壮地出现在下一场群聊中。',
+   traits:['鸽子精','马上就到','咕咕咕','时间观念淡薄','神隐技能']},
+  {id:'magpie',name:'喜鹊',latin:'News Carrier',icon:'🐦‍⬛',
+   desc:'你是群里的<b>消息搬运工</b>。别的群的热梗、微博的热搜、B站的热门——你总是第一个搬到群里。群友不用刷其他平台，光看你的转发就能掌握全网热点。偶尔也会搬来一些让群友直呼"我的眼睛！"的东西。',
+   traits:['消息灵通','搬运达人','二手信息','全网热搜','有时候搬屎']},
+  {id:'crow',name:'乌鸦',latin:'Savage Critic',icon:'🐦',
+   desc:'你是群里的<b>毒舌担当</b>。你的吐槽一针见血，让人又爱又恨。你不是真的刻薄，你只是觉得——说真话怎么了？群友发了一张精修自拍，你秒回"P得不错，下次试试P成同一个人"。',
+   traits:['毒舌','一针见血','吐槽担当','冷面笑匠','实话实说']},
+  {id:'sparrow',name:'麻雀',latin:'Chatterbox Supreme',icon:'🐤',
+   desc:'你是群里的<b>话痨</b>，叽叽喳喳说个不停。从早饭吃了啥到昨晚做了什么梦，事无巨细都要在群里汇报。你的发言频率碾压全群，一个人贡献了群聊60%的消息量。群友：@麻雀 你能不能消停五分钟？',
+   traits:['话痨','刷屏','分享欲爆棚','碎嘴子','群聊贡献度第一']},
+  {id:'penguin',name:'企鹅',latin:'Adorable Slowpoke',icon:'🐧',
+   desc:'你是群里的<b>呆萌担当</b>。反应总是慢半拍，大家已经聊到下一个话题了，你还在回复上一个梗。但你傻乎乎的样子让人不忍心说你。群友发了个内涵段子，三小时后你突然冒出来："哈哈哈哈我懂了！"',
+   traits:['反射弧长','呆萌','憨憨','后知后觉','慢半拍']},
+  {id:'eagle',name:'老鹰',latin:'Group Admin Overlord',icon:'🦅',
+   desc:'你是群里的<b>权限大佬</b>。作为管理员（或群主），你俯瞰众群友，拥有生杀大权。你偶尔冒泡说句话，群友立刻噤若寒蝉。你的@所有人拥有核武器级别的震慑力。群公告是你书写法律的地方。',
+   traits:['权限狗','群管理','俯视众生','@所有人','禁言警告']},
+  {id:'hummingbird',name:'蜂鸟',latin:'Lightning Flash',icon:'🐦',
+   desc:'你是群里的<b>闪电侠</b>。抢红包手速碾压全群，表情包反应速度堪比AI。你打字速度让人怀疑你是不是长了八只手。群友刚发出一条消息，你的回复已经出现了——甚至比发送者更快意识到发错了。',
+   traits:['手速惊人','红包猎人','秒回达人','闪电反应','表情包库存充足']},
+  {id:'ostrich',name:'鸵鸟',latin:'Professional Lurker',icon:'🦤',
+   desc:'你是群里的<b>潜水运动员</b>。群聊等级99，发言次数却屈指可数。你永远在窥屏，但从不冒泡。群友有时候都忘了群里还有你这个人，直到某天你突然冒出来回了一条三个月前的消息。',
+   traits:['潜水党','暗中观察','窥屏','沉默是金','深藏不露']},
+  {id:'lark',name:'百灵鸟',latin:'Mood Maker',icon:'🎵',
+   desc:'你是群里的<b>气氛组组长</b>。群里一冷场你就出来暖场，唱歌语音、搞笑表情包、趣味话题——你有一百种方式让群聊活跃起来。群友心情不好时，你总能找到办法把气氛拉回来。没有你的群就像没有BGM的电影。',
+   traits:['气氛组','暖场达人','群聊DJ','语音达人','开心果']},
+  {id:'cuckoo',name:'杜鹃',latin:'Stealth Observer',icon:'🐦',
+   desc:'你是群里的<b>偷窥狂</b>。你从不发言，但你对每个群友的底细了如指掌。你能准确说出群里每个人上次发言是什么时候、说了什么。你的存在感几乎为零，但你的信息量却是全群最大的。群友：这人是 FBI 的吧？',
+   traits:['暗中观察','从不发言','信息黑洞','存在感为零','情报局']},
+  {id:'flamingo',name:'火烈鸟',latin:'Emoji Overlord',icon:'🦩',
+   desc:'你是群里的<b>表情包之神</b>。你的表情包库存以TB为单位，任何场景你都能掏出对应的表情。斗图你从来没输过，群友跟你斗图等于自取其辱。你的朋友圈和聊天记录简直可以出版一本《现代网络表情辞典》。',
+   traits:['表情帝','斗图王者','表情包百科','图库无限','行走的表情包']},
+];
+
+// ============================================================================
+//  QUESTIONS — 15 situational QQ group chat scenarios
+// ============================================================================
+const questions = [
+  {id:1,text:'😱 群友搬了一坨"屎"（辣眼睛的内容）到群里，你的反应是？',opts:[
+    {e:'🤮',l:'强烈谴责',d:'当场开喷，让搬屎的群友知道什么叫社会性死亡',s:{owl:1,woodpecker:4,parrot:0,peacock:0,pigeon:0,magpie:3,crow:4,sparrow:1,penguin:0,eagle:3,hummingbird:1,ostrich:0,lark:0,cuckoo:0,flamingo:1}},
+    {e:'🫣',l:'捂眼划过',d:'装作没看到，快速滑动屏幕逃离事故现场',s:{owl:0,woodpecker:0,parrot:0,peacock:1,pigeon:3,magpie:1,crow:0,sparrow:0,penguin:2,eagle:0,hummingbird:0,ostrich:4,lark:0,cuckoo:3,flamingo:0}},
+    {e:'😂',l:'加入恶搞',d:'以此为素材开始疯狂P图和玩梗，把一坨屎变成一场狂欢',s:{owl:2,woodpecker:0,parrot:3,peacock:2,pigeon:0,magpie:2,crow:1,sparrow:3,penguin:0,eagle:0,hummingbird:4,ostrich:0,lark:2,cuckoo:0,flamingo:4}},
+    {e:'🚫',l:'召唤管理',d:'果断@群主或管理员，建议撤回并禁言处理',s:{owl:0,woodpecker:1,parrot:0,peacock:0,pigeon:0,magpie:0,crow:0,sparrow:0,penguin:0,eagle:4,hummingbird:0,ostrich:0,lark:1,cuckoo:0,flamingo:0}},
+  ]},
+  {id:2,text:'🌙 深夜两点，群聊突然安静了，你会？',opts:[
+    {e:'🦉',l:'精神百倍',d:'终于轮到我上场了！开始疯狂输出，享受独霸群聊的快感',s:{owl:4,woodpecker:0,parrot:1,peacock:1,pigeon:0,magpie:2,crow:1,sparrow:3,penguin:0,eagle:0,hummingbird:2,ostrich:0,lark:0,cuckoo:0,flamingo:1}},
+    {e:'😴',l:'安然入睡',d:'我也睡了，明天起来再看999+未读消息',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:2,magpie:0,crow:0,sparrow:0,penguin:2,eagle:0,hummingbird:0,ostrich:1,lark:0,cuckoo:0,flamingo:0}},
+    {e:'🍿',l:'暗中窥屏',d:'不说话，但看着深夜还在聊天的群友们，默默截图保存名场面',s:{owl:2,woodpecker:0,parrot:0,peacock:0,pigeon:0,magpie:0,crow:1,sparrow:0,penguin:0,eagle:1,hummingbird:0,ostrich:2,lark:0,cuckoo:4,flamingo:0}},
+    {e:'🎵',l:'深夜电台',d:'发一首深夜emo歌曲，开启走心聊天模式',s:{owl:2,woodpecker:0,parrot:0,peacock:1,pigeon:0,magpie:0,crow:0,sparrow:1,penguin:0,eagle:0,hummingbird:0,ostrich:0,lark:4,cuckoo:0,flamingo:0}},
+  ]},
+  {id:3,text:'🔁 有人开始在群里复读刷屏，你会？',opts:[
+    {e:'🦜',l:'加入复读',d:'人类的本质就是复读机！立刻跟上队形，保持整齐',s:{owl:1,woodpecker:0,parrot:4,peacock:1,pigeon:0,magpie:0,crow:0,sparrow:2,penguin:1,eagle:0,hummingbird:3,ostrich:0,lark:1,cuckoo:0,flamingo:1}},
+    {e:'😤',l:'打断施法',d:'发一个"禁止复读"的梗图，或者打乱队形',s:{owl:0,woodpecker:2,parrot:0,peacock:1,pigeon:0,magpie:1,crow:3,sparrow:0,penguin:0,eagle:2,hummingbird:1,ostrich:0,lark:0,cuckoo:0,flamingo:2}},
+    {e:'🤷',l:'无视划过',d:'复读机又开始了，我先溜为敬',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:3,magpie:0,crow:0,sparrow:0,penguin:1,eagle:0,hummingbird:0,ostrich:4,lark:0,cuckoo:3,flamingo:0}},
+    {e:'👮',l:'出面制止',d:'@所有人 注意队形，再刷屏我要禁言了',s:{owl:0,woodpecker:1,parrot:0,peacock:0,pigeon:0,magpie:0,crow:0,sparrow:0,penguin:0,eagle:4,hummingbird:0,ostrich:0,lark:1,cuckoo:0,flamingo:0}},
+  ]},
+  {id:4,text:'🆕 群里来了个萌新，你会？',opts:[
+    {e:'🎉',l:'热情欢迎',d:'列队欢迎新人，发新人引导和群规，让萌新感受家的温暖',s:{owl:0,woodpecker:0,parrot:2,peacock:1,pigeon:0,magpie:0,crow:0,sparrow:3,penguin:1,eagle:1,hummingbird:1,ostrich:0,lark:4,cuckoo:0,flamingo:2}},
+    {e:'🔍',l:'盘问摸底',d:'新人爆照、报三围、发自拍！不交代清楚别想进群',s:{owl:1,woodpecker:3,parrot:1,peacock:2,pigeon:0,magpie:1,crow:2,sparrow:1,penguin:0,eagle:2,hummingbird:0,ostrich:0,lark:0,cuckoo:0,flamingo:1}},
+    {e:'👀',l:'暗中观察',d:'不说话，先观察一下这个新人是什么来路',s:{owl:1,woodpecker:0,parrot:0,peacock:0,pigeon:1,magpie:0,crow:0,sparrow:0,penguin:1,eagle:1,hummingbird:0,ostrich:2,lark:0,cuckoo:4,flamingo:0}},
+    {e:'😎',l:'高冷无视',d:'新人而已，又不是什么大事，继续聊我的',s:{owl:1,woodpecker:0,parrot:0,peacock:3,pigeon:2,magpie:0,crow:1,sparrow:0,penguin:0,eagle:1,hummingbird:0,ostrich:1,lark:0,cuckoo:0,flamingo:0}},
+  ]},
+  {id:5,text:'💎 群友发了一张凡尔赛式炫耀图（"唉新买的劳力士好重啊"），你会？',opts:[
+    {e:'🦚',l:'反手炫回去',d:'"确实重，我那三块都放抽屉吃灰了"——以凡制凡，谁怕谁',s:{owl:0,woodpecker:0,parrot:0,peacock:4,pigeon:0,magpie:0,crow:1,sparrow:0,penguin:0,eagle:0,hummingbird:0,ostrich:0,lark:0,cuckoo:0,flamingo:1}},
+    {e:'😏',l:'毒舌吐槽',d:'"这表假的吧？""PS技术不错""V我50看看实力"',s:{owl:0,woodpecker:2,parrot:0,peacock:0,pigeon:0,magpie:0,crow:4,sparrow:1,penguin:0,eagle:0,hummingbird:1,ostrich:0,lark:0,cuckoo:0,flamingo:0}},
+    {e:'🤩',l:'真诚捧场',d:'哇大佬！好厉害！求带！——虽然知道他在装，但还是给个面子',s:{owl:0,woodpecker:0,parrot:1,peacock:1,pigeon:0,magpie:0,crow:0,sparrow:2,penguin:2,eagle:0,hummingbird:0,ostrich:0,lark:3,cuckoo:0,flamingo:1}},
+    {e:'😶',l:'默默划过',d:'又开始了…我什么都没看到…',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:4,magpie:0,crow:0,sparrow:0,penguin:1,eagle:0,hummingbird:0,ostrich:3,lark:0,cuckoo:2,flamingo:0}},
+  ]},
+  {id:6,text:'⚔️ 两个群友在群里撕起来了，越吵越凶，你会？',opts:[
+    {e:'🍿',l:'前排吃瓜',d:'搬好小板凳，截图保存，这才是群聊的精华时刻',s:{owl:1,woodpecker:1,parrot:0,peacock:1,pigeon:0,magpie:3,crow:2,sparrow:1,penguin:0,eagle:0,hummingbird:1,ostrich:0,lark:0,cuckoo:3,flamingo:1}},
+    {e:'🧘',l:'和事佬',d:'出来调解"大家冷静一下""都是群友何必呢"',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:1,magpie:0,crow:0,sparrow:0,penguin:1,eagle:1,hummingbird:0,ostrich:0,lark:3,cuckoo:0,flamingo:0}},
+    {e:'⛽',l:'煽风点火',d:'在两边之间互相递刀子，让战火烧得更旺一些',s:{owl:0,woodpecker:3,parrot:0,peacock:0,pigeon:0,magpie:1,crow:4,sparrow:0,penguin:0,eagle:0,hummingbird:1,ostrich:0,lark:0,cuckoo:0,flamingo:1}},
+    {e:'🚪',l:'退出群聊',d:'太吵了，我先退群避一避，等消停了再回来',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:3,magpie:0,crow:0,sparrow:0,penguin:0,eagle:0,hummingbird:0,ostrich:4,lark:0,cuckoo:1,flamingo:0}},
+  ]},
+  {id:7,text:'📢 群主/管理员发了一条@所有人的消息，你会？',opts:[
+    {e:'⚡',l:'秒回收到',d:'第一时间回复"1""收到""👌"，展现超高执行力',s:{owl:0,woodpecker:0,parrot:2,peacock:0,pigeon:0,magpie:0,crow:0,sparrow:1,penguin:1,eagle:1,hummingbird:3,ostrich:0,lark:2,cuckoo:0,flamingo:1}},
+    {e:'🙄',l:'视而不见',d:'@所有人？跟我有什么关系，继续潜水',s:{owl:1,woodpecker:0,parrot:0,peacock:0,pigeon:1,magpie:0,crow:1,sparrow:0,penguin:0,eagle:0,hummingbird:0,ostrich:3,lark:0,cuckoo:4,flamingo:0}},
+    {e:'😏',l:'阴阳回应',d:'回复一些奇怪的梗或者故意曲解@所有人的内容',s:{owl:0,woodpecker:2,parrot:1,peacock:1,pigeon:0,magpie:1,crow:3,sparrow:0,penguin:0,eagle:0,hummingbird:1,ostrich:0,lark:0,cuckoo:0,flamingo:2}},
+    {e:'📋',l:'认真回复',d:'仔细阅读公告内容，给出有建设性的反馈和意见',s:{owl:0,woodpecker:1,parrot:0,peacock:1,pigeon:0,magpie:0,crow:0,sparrow:1,penguin:2,eagle:3,hummingbird:0,ostrich:0,lark:1,cuckoo:0,flamingo:0}},
+  ]},
+  {id:8,text:'😂 你发现了一个巨好笑的梗/表情包，你会？',opts:[
+    {e:'📤',l:'立刻搬运',d:'第一时间转发到所有群，让全世界都看到这个宝藏',s:{owl:2,woodpecker:0,parrot:1,peacock:1,pigeon:0,magpie:4,crow:0,sparrow:3,penguin:0,eagle:0,hummingbird:3,ostrich:0,lark:2,cuckoo:0,flamingo:3}},
+    {e:'🎨',l:'二次创作',d:'在此基础上魔改，做出更炸裂的版本再发出来',s:{owl:1,woodpecker:1,parrot:2,peacock:2,pigeon:0,magpie:2,crow:1,sparrow:1,penguin:0,eagle:0,hummingbird:2,ostrich:0,lark:1,cuckoo:0,flamingo:4}},
+    {e:'💾',l:'默默收藏',d:'好东西自己留着，加入我的表情包库存',s:{owl:0,woodpecker:0,parrot:0,peacock:1,pigeon:1,magpie:0,crow:0,sparrow:0,penguin:1,eagle:0,hummingbird:0,ostrich:1,lark:0,cuckoo:3,flamingo:1}},
+    {e:'🤔',l:'分析笑点',d:'认真分析这个梗为什么好笑、笑点在哪里、是否得体',s:{owl:1,woodpecker:4,parrot:0,peacock:1,pigeon:0,magpie:0,crow:1,sparrow:0,penguin:0,eagle:1,hummingbird:0,ostrich:0,lark:0,cuckoo:0,flamingo:0}},
+  ]},
+  {id:9,text:'🧧 群里有人发红包了，你会？',opts:[
+    {e:'⚡',l:'光速出手',d:'0.01秒内点开红包，手速超越人类极限',s:{owl:1,woodpecker:0,parrot:0,peacock:0,pigeon:0,magpie:0,crow:0,sparrow:1,penguin:0,eagle:0,hummingbird:4,ostrich:0,lark:0,cuckoo:0,flamingo:1}},
+    {e:'🙏',l:'礼貌感谢',d:'抢到后必发"谢谢老板""老板大气"的表情包',s:{owl:0,woodpecker:0,parrot:2,peacock:1,pigeon:0,magpie:0,crow:0,sparrow:2,penguin:1,eagle:0,hummingbird:1,ostrich:0,lark:3,cuckoo:0,flamingo:2}},
+    {e:'💰',l:'反手发一个',d:'抢了别人的红包就不好意思，立刻也发一个',s:{owl:0,woodpecker:0,parrot:0,peacock:3,pigeon:0,magpie:0,crow:0,sparrow:0,penguin:0,eagle:2,hummingbird:0,ostrich:0,lark:1,cuckoo:0,flamingo:0}},
+    {e:'😴',l:'懒得抢',d:'几分钱有什么好抢的……（虽然还是点开看了一眼）',s:{owl:1,woodpecker:0,parrot:0,peacock:1,pigeon:2,magpie:0,crow:1,sparrow:0,penguin:0,eagle:0,hummingbird:0,ostrich:3,lark:0,cuckoo:2,flamingo:0}},
+  ]},
+  {id:10,text:'🤔 群里在讨论一个你完全不懂的话题（比如高端技术/冷门动漫），你会？',opts:[
+    {e:'📚',l:'虚心学习',d:'默默拿出笔记本，把大佬们的发言当教材读',s:{owl:1,woodpecker:1,parrot:0,peacock:0,pigeon:0,magpie:0,crow:0,sparrow:0,penguin:3,eagle:0,hummingbird:0,ostrich:1,lark:0,cuckoo:3,flamingo:0}},
+    {e:'😤',l:'不懂装懂',d:'虽然完全不懂但硬要插嘴，用模棱两可的话显得自己很专业',s:{owl:0,woodpecker:2,parrot:0,peacock:4,pigeon:0,magpie:0,crow:1,sparrow:0,penguin:0,eagle:0,hummingbird:0,ostrich:0,lark:0,cuckoo:0,flamingo:0}},
+    {e:'💬',l:'强行转话题',d:'"对了你们听说了吗……" 用一个爆炸性消息强行扭转话题方向',s:{owl:0,woodpecker:0,parrot:0,peacock:1,pigeon:0,magpie:3,crow:0,sparrow:2,penguin:0,eagle:0,hummingbird:1,ostrich:0,lark:2,cuckoo:0,flamingo:1}},
+    {e:'🫥',l:'安静如鸡',d:'完全插不上话，只能假装自己不在线',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:2,magpie:0,crow:0,sparrow:0,penguin:1,eagle:0,hummingbird:0,ostrich:4,lark:0,cuckoo:2,flamingo:0}},
+  ]},
+  {id:11,text:'🎙️ 有人发了一条60秒的超长语音消息，你会？',opts:[
+    {e:'🤬',l:'直接开喷',d:'"打字会死吗？""谁有时间听你语音？""转文字也救不了你"',s:{owl:0,woodpecker:3,parrot:0,peacock:0,pigeon:0,magpie:0,crow:4,sparrow:1,penguin:0,eagle:1,hummingbird:0,ostrich:0,lark:0,cuckoo:0,flamingo:0}},
+    {e:'⏭️',l:'直接跳过',d:'语音消息？不存在的。我的大脑自动过滤所有语音',s:{owl:0,woodpecker:0,parrot:0,peacock:1,pigeon:2,magpie:0,crow:1,sparrow:0,penguin:0,eagle:0,hummingbird:1,ostrich:3,lark:0,cuckoo:2,flamingo:0}},
+    {e:'🔉',l:'转文字阅读',d:'默默使用语音转文字功能，虽然知道准确率堪忧',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:0,magpie:1,crow:0,sparrow:0,penguin:2,eagle:1,hummingbird:0,ostrich:1,lark:0,cuckoo:3,flamingo:0}},
+    {e:'🎤',l:'语音回复',d:'以牙还牙，用一条更长更离谱的语音回击',s:{owl:2,woodpecker:0,parrot:1,peacock:2,pigeon:0,magpie:0,crow:0,sparrow:2,penguin:0,eagle:0,hummingbird:0,ostrich:0,lark:4,cuckoo:0,flamingo:1}},
+  ]},
+  {id:12,text:'😢 看到有人在群里被围攻/嘲讽，你会？',opts:[
+    {e:'🛡️',l:'仗义执言',d:'出来帮被围攻的人说话"差不多得了""人家也没说什么"',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:0,magpie:0,crow:0,sparrow:1,penguin:1,eagle:3,hummingbird:0,ostrich:0,lark:4,cuckoo:0,flamingo:0}},
+    {e:'🤝',l:'私下安慰',d:'不在群里说话，但私聊被围攻的人表示支持和安慰',s:{owl:1,woodpecker:0,parrot:0,peacock:0,pigeon:1,magpie:0,crow:0,sparrow:0,penguin:2,eagle:0,hummingbird:0,ostrich:0,lark:2,cuckoo:3,flamingo:0}},
+    {e:'🍿',l:'吃瓜看戏',d:'群聊不撕逼还有什么意思？静静围观学习网暴技巧',s:{owl:0,woodpecker:1,parrot:0,peacock:0,pigeon:0,magpie:2,crow:2,sparrow:0,penguin:0,eagle:0,hummingbird:0,ostrich:0,lark:0,cuckoo:2,flamingo:0}},
+    {e:'➕',l:'加入围攻',d:'虽然不了解前因后果，但看起来很好玩，我也来踩一脚',s:{owl:0,woodpecker:2,parrot:1,peacock:1,pigeon:0,magpie:1,crow:3,sparrow:0,penguin:0,eagle:0,hummingbird:0,ostrich:0,lark:0,cuckoo:0,flamingo:0}},
+  ]},
+  {id:13,text:'🎭 群里突然掀起斗图大战，你会？',opts:[
+    {e:'🔥',l:'全力参战',d:'掏出全部库存表情包，今天不斗到手机没电不停手',s:{owl:1,woodpecker:0,parrot:1,peacock:2,pigeon:0,magpie:0,crow:0,sparrow:3,penguin:0,eagle:0,hummingbird:3,ostrich:0,lark:2,cuckoo:0,flamingo:4}},
+    {e:'🎨',l:'现做现发',d:'用修图软件现做表情包，每一张都是独家定制',s:{owl:2,woodpecker:1,parrot:1,peacock:2,pigeon:0,magpie:1,crow:1,sparrow:1,penguin:0,eagle:0,hummingbird:2,ostrich:0,lark:0,cuckoo:0,flamingo:4}},
+    {e:'🍿',l:'围观收藏',d:'不参与但疯狂右键保存，又多了好多表情包',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:1,magpie:2,crow:0,sparrow:0,penguin:1,eagle:0,hummingbird:0,ostrich:1,lark:0,cuckoo:4,flamingo:1}},
+    {e:'😑',l:'嫌弃刷屏',d:'"你们能不能消停一下，表情包刷得我眼睛疼"',s:{owl:0,woodpecker:3,parrot:0,peacock:0,pigeon:2,magpie:0,crow:2,sparrow:0,penguin:0,eagle:2,hummingbird:0,ostrich:0,lark:0,cuckoo:0,flamingo:0}},
+  ]},
+  {id:14,text:'🥶 有人在群里发了一个很冷的谐音梗冷笑话，你会？',opts:[
+    {e:'🤣',l:'捧场大笑',d:'虽然很冷但立刻笑出声，还会发一堆哈哈哈来暖场',s:{owl:0,woodpecker:0,parrot:1,peacock:0,pigeon:0,magpie:0,crow:0,sparrow:3,penguin:2,eagle:0,hummingbird:1,ostrich:0,lark:4,cuckoo:0,flamingo:1}},
+    {e:'🗿',l:'冷场警告',d:'"……""冷死了""你是不是觉得自己很幽默"',s:{owl:0,woodpecker:2,parrot:0,peacock:0,pigeon:0,magpie:0,crow:4,sparrow:0,penguin:0,eagle:1,hummingbird:0,ostrich:0,lark:0,cuckoo:0,flamingo:0}},
+    {e:'🔄',l:'接龙下去',d:'顺着这个冷笑话的格式编一个更冷的接上去',s:{owl:1,woodpecker:1,parrot:2,peacock:1,pigeon:0,magpie:1,crow:1,sparrow:2,penguin:0,eagle:0,hummingbird:2,ostrich:0,lark:1,cuckoo:0,flamingo:1}},
+    {e:'😶',l:'已读不回',d:'假装没看到，让这条冷笑话安静地沉下去',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:3,magpie:0,crow:0,sparrow:0,penguin:1,eagle:0,hummingbird:0,ostrich:4,lark:0,cuckoo:3,flamingo:0}},
+  ]},
+  {id:15,text:'📱 打开QQ发现群聊999+条未读消息，你会？',opts:[
+    {e:'📖',l:'逐条爬楼',d:'从第一条未读开始认真翻阅，一条都不能错过',s:{owl:1,woodpecker:2,parrot:0,peacock:0,pigeon:0,magpie:3,crow:0,sparrow:2,penguin:0,eagle:1,hummingbird:0,ostrich:0,lark:0,cuckoo:4,flamingo:0}},
+    {e:'🏃',l:'直接略过',d:'999+？算了不看了，直接发"在聊啥"假装自己一直都在',s:{owl:0,woodpecker:0,parrot:0,peacock:1,pigeon:3,magpie:0,crow:0,sparrow:0,penguin:1,eagle:0,hummingbird:0,ostrich:2,lark:0,cuckoo:0,flamingo:0}},
+    {e:'🔝',l:'只看最后',d:'拉到最底部看当前在聊什么，前面的就当没发生',s:{owl:0,woodpecker:0,parrot:0,peacock:0,pigeon:1,magpie:0,crow:0,sparrow:1,penguin:1,eagle:0,hummingbird:3,ostrich:1,lark:1,cuckoo:1,flamingo:1}},
+    {e:'💬',l:'插嘴再说',d:'不看上下文直接发表评论，管你们在聊什么我先说了',s:{owl:1,woodpecker:1,parrot:2,peacock:2,pigeon:0,magpie:0,crow:1,sparrow:3,penguin:0,eagle:0,hummingbird:1,ostrich:0,lark:2,cuckoo:0,flamingo:1}},
+  ]},
+];
+
+// ============================================================================
+//  STATE
+// ============================================================================
+let curQ = 0;
+let answers = [];
+let scores = {};
+
+// ============================================================================
+//  SCREEN MANAGEMENT
+// ============================================================================
+function showScr(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('scr-'+name);
+  if(el) el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ============================================================================
+//  START
+// ============================================================================
+function startQuiz(){
+  curQ = 0;
+  answers = new Array(questions.length).fill(-1);
+  scores = {};
+  birds.forEach(b=>scores[b.id]=0);
+  showScr('question');
+  renderQ();
+}
+
+// ============================================================================
+//  RENDER QUESTION
+// ============================================================================
+function renderQ(){
+  const q = questions[curQ];
+  document.getElementById('q-num').textContent = `第 ${curQ+1} / ${questions.length} 题`;
+  document.getElementById('q-txt').textContent = q.text;
+  const pct = Math.round((curQ/questions.length)*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+'%';
+
+  const grid = document.getElementById('opt-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((o,i)=>{
+    const card = document.createElement('div');
+    card.className = 'opt-card' + (answers[curQ]===i?' sel':'');
+    card.innerHTML = `<span class="opt-emoji">${o.e}</span><div class="opt-label">${o.l}</div><div class="opt-desc">${o.d}</div>`;
+    card.addEventListener('click',()=>selectOpt(i));
+    grid.appendChild(card);
+  });
+
+  const btnBack=document.getElementById('btn-back');
+  const btnFwd=document.getElementById('btn-fwd');
+  btnBack.classList.toggle('hidden',curQ===0);
+  btnFwd.classList.remove('hidden');
+  btnFwd.textContent = curQ===questions.length-1?'查看结果 →':'下一题 →';
+
+  const qcard = document.querySelector('.question-card');
+  qcard.style.animation='none';qcard.offsetHeight;qcard.style.animation='fadeIn .5s ease';
+}
+
+function selectOpt(idx){
+  answers[curQ]=idx;
+  document.querySelectorAll('.opt-card').forEach((c,i)=>c.classList.toggle('sel',i===idx));
+}
+
+function prevQ(){if(curQ>0){curQ--;renderQ();}}
+function nextQ(){
+  if(answers[curQ]===-1){toast('请先选择一个选项 🙏');return;}
+  if(curQ<questions.length-1){curQ++;renderQ();}
+  else{calcResult();}
+}
+
+// ============================================================================
+//  CALCULATE RESULT
+// ============================================================================
+function calcResult(){
+  scores = {};
+  birds.forEach(b=>scores[b.id]=0);
+  answers.forEach((ansIdx,qIdx)=>{
+    if(ansIdx>=0){
+      const s=questions[qIdx].opts[ansIdx].s;
+      for(const[k,v]of Object.entries(s)){scores[k]=(scores[k]||0)+v;}
+    }
+  });
+  const maxS = Math.max(...Object.values(scores));
+  const topIds = Object.entries(scores).filter(([k,v])=>v===maxS).map(([k])=>k);
+  const resultId = topIds[0]; // first match on tie
+  const bird = birds.find(b=>b.id===resultId);
+  showScr('result');
+  renderResult(bird);
+  confetti();
+  renderAllBirds();
+}
+
+// ============================================================================
+//  RENDER RESULT
+// ============================================================================
+function renderResult(bird){
+  const maxP = 60; // approximate max score
+  const getPct = (id)=>Math.min(100,Math.round((scores[id]/maxP)*100));
+
+  document.getElementById('res-content').innerHTML = `
+    <div class="result-badge">你的群聊鸟类人格</div>
+    <div class="result-bird-svg">${birdSVG(bird.id)}</div>
+    <h2 class="result-name">${bird.name} ${bird.icon}</h2>
+    <p class="result-latin">${bird.latin}</p>
+    <p class="result-desc">${bird.desc}</p>
+    <div class="trait-tags">${bird.traits.map(t=>`<span class="trait-tag">${t}</span>`).join('')}</div>
+    <div class="bar-group">
+      ${birds.slice(0,5).map((b,i)=>{
+        const p=getPct(b.id);
+        const cls=['bar-a','bar-b','bar-c','bar-d','bar-e'][i];
+        return `<div class="bar-row">
+          <span class="bar-label">${b.icon} ${b.name}</span>
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:0%"></div></div>
+          <span style="font-size:0.78em;color:var(--sub);width:32px;">${p}%</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <p style="color:var(--accent);font-weight:600;font-size:1em;margin-top:8px;">
+      恭喜你！你和「${bird.name}」的匹配度最高！🎉
+    </p>
+  `;
+  // animate bars
+  setTimeout(()=>{
+    document.querySelectorAll('.bar-fill').forEach(bar=>{
+      const w=bar.style.width;
+      bar.style.width='0%';bar.offsetHeight;bar.style.width=w;
+    });
+  },200);
+}
+
+function renderAllBirds(){
+  const maxP=60;
+  const getPct=(id)=>Math.min(100,Math.round((scores[id]/maxP)*100));
+  const sorted = birds.map(b=>({...b,pct:getPct(b.id)})).sort((a,b)=>b.pct-a.pct);
+  const grid = document.getElementById('all-birds');
+  grid.innerHTML = sorted.map((b,i)=>`
+    <div class="bird-mini${i===0?' top':''}">
+      <div class="bird-mini-svg">${birdSVG(b.id)}</div>
+      <div class="bird-mini-name">${b.name} ${b.icon}</div>
+      <div class="bird-mini-pct">匹配 ${b.pct}%</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================================
+//  RESTART & SHARE
+// ============================================================================
+function restartQuiz(){
+  curQ=0;answers=new Array(questions.length).fill(-1);scores={};
+  birds.forEach(b=>scores[b.id]=0);
+  document.getElementById('confetti').innerHTML='';
+  showScr('start');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function shareResult(){
+  const maxS=Math.max(...Object.values(scores));
+  const topId=Object.entries(scores).find(([k,v])=>v===maxS)?.[0]||'owl';
+  const bird=birds.find(b=>b.id===topId)||birds[0];
+  const text=`🐦 我在「群友是啥鸟」测试中是「${bird.name}」(${bird.latin})！\n\n${bird.traits.slice(0,3).join(' · ')}\n\n来看看你在群里究竟是哪种鸟？`;
+  if(navigator.share){navigator.share({title:'群友是啥鸟',text,url:window.location.href}).catch(()=>{});}
+  else{navigator.clipboard.writeText(text+'\n'+window.location.href).then(()=>toast('结果已复制到剪贴板 📋')).catch(()=>toast('分享失败，请截图分享 📸'));}
+}
+
+// ============================================================================
+//  CONFETTI & TOAST
+// ============================================================================
+function confetti(){
+  const c=document.getElementById('confetti');
+  const colors=['#e07b5a','#f0c78e','#5b8cbd','#6aab73','#c9a0dc','#e8a040','#f48fb1','#ff6b6b'];
+  c.innerHTML='';
+  for(let i=0;i<70;i++){
+    const p=document.createElement('div');p.className='confetti';
+    p.style.left=Math.random()*100+'%';
+    p.style.top=-(Math.random()*40)+'px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay=Math.random()*2+'s';
+    p.style.animationDuration=(2.5+Math.random()*3.5)+'s';
+    p.style.width=(7+Math.random()*10)+'px';
+    p.style.height=(7+Math.random()*10)+'px';
+    p.style.borderRadius=Math.random()>.5?'50%':'2px';
+    c.appendChild(p);
+  }
+  setTimeout(()=>{c.innerHTML='';},5500);
+}
+
+function toast(msg){
+  const old=document.querySelector('.toast');if(old)old.remove();
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2300);
+}
+
+// ============================================================================
+//  KEYBOARD
+// ============================================================================
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('scr-question').classList.contains('active'))return;
+  if(e.key>='1'&&e.key<='4')selectOpt(parseInt(e.key)-1);
+  if(e.key==='Enter')nextQ();
+  if(e.key==='ArrowRight')nextQ();
+  if(e.key==='ArrowLeft'&&curQ>0)prevQ();
+});
+</script>
+</body>
+</html>
